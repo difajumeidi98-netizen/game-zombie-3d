@@ -8,8 +8,8 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: #141923; color: #fff;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #2b2118; color: #f3ead8;
+      font-family: "Trebuchet MS", system-ui, sans-serif;
     }
     #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
     #hud {
@@ -18,46 +18,58 @@
       gap: 10px; pointer-events: none; z-index: 10;
     }
     .stats {
-      background: rgba(10, 14, 22, 0.75); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 10px; padding: 8px 12px; min-width: 195px; backdrop-filter: blur(4px);
+      background: linear-gradient(180deg, rgba(34,26,19,0.92), rgba(20,15,11,0.92));
+      border: 2px solid #7c5c3b; border-left: 5px solid #d97706;
+      border-radius: 3px; padding: 8px 11px; min-width: 196px;
+      box-shadow: 0 4px 0 #120d09;
     }
-    .stats-top { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
-    .bar-label { font-size: 11px; opacity: 0.9; margin-bottom: 2px; }
-    .bar { width: 100%; height: 10px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
-    .bar-fill { height: 100%; width: 100%; transition: width 0.12s linear; }
-    #hpPlayerBar { background: #22c55e; }
-    #hpBaseBar { background: #f59e0b; }
+    .stats-top { font-weight: 800; font-size: 12px; letter-spacing: 0.8px; color: #fde68a; margin-bottom: 6px; }
+    .bar-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: #d6c7b2; margin-bottom: 2px; }
+    .bar { width: 100%; height: 9px; background: #140f0b; border: 1px solid #57412b; margin-bottom: 6px; }
+    .bar-fill { height: 100%; width: 100%; transition: width 0.1s linear; }
+    #hpPlayerBar { background: #16a34a; }
+    #hpBaseBar { background: #d97706; }
     #repairBtn {
-      pointer-events: auto; background: linear-gradient(180deg, #ffb020, #ea7b00);
-      color: #161108; font-weight: 800; font-size: 13px; border: none;
-      border-radius: 12px; padding: 11px 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.35); cursor: pointer;
+      pointer-events: auto;
+      background: linear-gradient(180deg, #b45309, #78350f);
+      color: #fef3c7; font-weight: 800; font-size: 12px; letter-spacing: 0.4px;
+      border: 2px solid #f59e0b; border-radius: 3px; padding: 10px 12px;
+      box-shadow: 0 4px 0 #120d09; cursor: pointer;
     }
-    #repairBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+    #repairBtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #120d09; }
+    #repairBtn:disabled { opacity: 0.4; border-color: #57412b; cursor: not-allowed; }
     #hint {
       position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
-      background: rgba(10, 14, 22, 0.75); padding: 6px 12px; border-radius: 999px;
-      font-size: 12px; white-space: nowrap; z-index: 10; pointer-events: none; display: none;
+      background: rgba(24,18,13,0.88); border: 1px solid #6b4f35; border-radius: 2px;
+      padding: 5px 12px; font-size: 11px; color: #e7d8c1; white-space: nowrap;
+      z-index: 10; pointer-events: none; display: none;
     }
     .screen {
-      position: fixed; inset: 0; background: rgba(10, 14, 22, 0.86);
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at center, rgba(45,32,20,0.72), rgba(14,10,7,0.94));
       display: flex; flex-direction: column; justify-content: center; align-items: center;
-      gap: 14px; z-index: 20; text-align: center; padding: 24px;
+      padding: 20px; z-index: 20; text-align: center;
     }
     #overlay { display: none; }
     .card {
-      background: rgba(22, 29, 41, 0.95); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px; padding: 22px; max-width: 360px; width: 100%;
+      background: linear-gradient(180deg, #2a2017, #19130e);
+      border: 2px solid #85623e; border-top: 4px solid #d97706;
+      border-radius: 4px; padding: 22px 20px; max-width: 350px; width: 100%;
+      box-shadow: 0 10px 0 #0d0906;
     }
-    .card h1 { font-size: 24px; margin-bottom: 8px; }
-    .card p { font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 16px; }
+    .tag { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #fbbf24; margin-bottom: 6px; }
+    .card h1 { font-size: 23px; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .card p { font-size: 12px; color: #d6c7b2; line-height: 1.55; margin-bottom: 16px; }
     .btn-primary {
-      width: 100%; background: #22c55e; color: #06130a; border: none;
-      border-radius: 12px; padding: 13px 18px; font-weight: 800; font-size: 15px; cursor: pointer;
+      width: 100%; background: linear-gradient(180deg, #15803d, #14532d); color: #ecfdf5;
+      border: 2px solid #4ade80; border-radius: 3px; padding: 12px 16px;
+      font-weight: 800; font-size: 14px; letter-spacing: 0.6px; cursor: pointer;
+      box-shadow: 0 4px 0 #0b1c12;
     }
     .btn-secondary {
-      width: 100%; margin-top: 8px; background: rgba(255,255,255,0.12); color: #fff;
-      border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; padding: 11px 16px;
-      font-weight: 700; font-size: 14px; cursor: pointer;
+      width: 100%; margin-top: 9px; background: #261d15; color: #e7d8c1;
+      border: 1px solid #6b4f35; border-radius: 3px; padding: 10px 14px;
+      font-weight: 700; font-size: 13px; cursor: pointer;
     }
   </style>
 </head>
@@ -67,38 +79,42 @@
   <div id="hud">
     <div class="stats">
       <div class="stats-top" id="hudTop">WAVE: 1 | SKOR: 0</div>
-      <div class="bar-label">HP Pemain:</div>
+      <div class="bar-label">HP Pemain</div>
       <div class="bar"><div class="bar-fill" id="hpPlayerBar"></div></div>
-      <div class="bar-label">HP Benteng:</div>
+      <div class="bar-label">HP Benteng</div>
       <div class="bar"><div class="bar-fill" id="hpBaseBar"></div></div>
     </div>
-    <button id="repairBtn">Perbaiki Benteng (50 Skor)</button>
+    <button id="repairBtn">REPAIR (-50)</button>
   </div>
 
-  <div id="hint">Geser layar untuk bergerak • Auto-shoot aktif • Lindungi Benteng</div>
+  <div id="hint">Geser untuk gerak • Auto-shoot jarak 14.5m • Jaga pagar</div>
 
   <div id="menuScreen" class="screen">
     <div class="card">
-      <h1>Zombie Base Defense 3D</h1>
-      <p>Mode Menu aktif. Pemain terkunci di dalam base yang lebih luas, zombie menyerang pagar benteng (tidak nembus), dan kamu bisa repair pakai skor.</p>
-      <button id="startBtn" class="btn-primary">Mulai Main</button>
+      <div class="tag">Wasteland Sector 09</div>
+      <h1>Zombie Base Defense</h1>
+      <p>Tanah gersang, pagar kayu berlapis, dan zombie yang menghantam benteng. Masuk ke sektor dan bertahanlah.</p>
+      <button id="startBtn" class="btn-primary">MASUK SEKTOR</button>
     </div>
   </div>
 
   <div id="overlay" class="screen">
     <div class="card">
-      <h1 id="overlayTitle">GAME OVER</h1>
+      <div class="tag">Status Laporan</div>
+      <h1 id="overlayTitle">SEKTOR JATUH</h1>
       <p id="overlayStats"></p>
-      <button id="restartBtn" class="btn-primary">Main Lagi</button>
-      <button id="backMenuBtn" class="btn-secondary">Kembali ke Menu</button>
+      <button id="restartBtn" class="btn-primary">COBA LAGI</button>
+      <button id="backMenuBtn" class="btn-secondary">MENU UTAMA</button>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
       const BASE_CFG = {
-      halfSize: 7.2, wallThickness: 0.75, wallHeight: 1.5, coreRadius: 1.45,
-      playerRadius: 0.45, zombieRadius: 0.5, arenaLimit: 30, repairCost: 50, repairAmount: 30
+      halfSize: 7.2, wallThickness: 0.72, wallHeight: 1.55, coreRadius: 1.4,
+      playerRadius: 0.45, zombieRadius: 0.5, arenaLimit: 32,
+      repairCost: 50, repairAmount: 30,
+      gunRange: 14.5, bulletSpeed: 17.5, bulletLife: 0.65, fireRate: 0.25
     };
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -107,147 +123,166 @@
       if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     }
-    function playTone(freq, type = 'square', duration = 0.08, gainVal = 0.06) {
+    function playTone(freq, type = 'square', duration = 0.07, gainVal = 0.05) {
       if (!audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
       gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + duration);
+      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + duration);
     }
-    const playShoot = () => playTone(620, 'square', 0.06, 0.045);
-    const playExplosion = () => playTone(110, 'sawtooth', 0.24, 0.09);
-    const playRepair = () => playTone(440, 'triangle', 0.14, 0.08);
+    const playShoot = () => playTone(540, 'square', 0.05, 0.04);
+    const playExplosion = () => playTone(105, 'sawtooth', 0.22, 0.08);
+    const playRepair = () => playTone(420, 'triangle', 0.13, 0.07);
 
-    function makeFloorTexture() {
+    // Tanah usang gersang (retak, debu, kerikil)
+    function makeWastelandTexture() {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#252f42'; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 2;
-      for (let i = 0; i <= 256; i += 64) {
-        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+      ctx.fillStyle = '#6b533b'; ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 240; i++) {
+        const x = (i * 73) % 256, y = (i * 139) % 256, r = 1 + (i % 4);
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(43,31,20,0.35)' : 'rgba(166,134,98,0.22)';
+        ctx.fillRect(x, y, r * 2, r);
+      }
+      ctx.strokeStyle = 'rgba(38,26,16,0.45)'; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 14; i++) {
+        let x = (i * 47) % 256, y = (i * 83) % 256;
+        ctx.beginPath(); ctx.moveTo(x, y);
+        ctx.lineTo(x + 18, y + 9); ctx.lineTo(x + 30, y - 6); ctx.stroke();
       }
       const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(16, 16);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(18, 18);
+      tex.colorSpace = THREE.SRGBColorSpace; return tex;
     }
 
     function makeWoodTexture() {
       const c = document.createElement('canvas'); c.width = 128; c.height = 128;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#9c7344'; ctx.fillRect(0, 0, 128, 128);
-      ctx.fillStyle = '#75532d';
-      for (let y = 0; y < 128; y += 24) ctx.fillRect(0, y, 128, 3);
+      ctx.fillStyle = '#7d5632'; ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = '#4a311b';
+      for (let y = 0; y < 128; y += 16) ctx.fillRect(0, y, 128, 2);
       const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; return tex;
     }
 
     function makeFaceTexture(isZombie) {
       const c = document.createElement('canvas'); c.width = 128; c.height = 128;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = isZombie ? '#639b5d' : '#f2c69b'; ctx.fillRect(0, 0, 128, 128);
-      ctx.fillStyle = isZombie ? '#fee2e2' : '#111827';
+      ctx.fillStyle = isZombie ? '#658f58' : '#e6b98a'; ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = isZombie ? '#fca5a5' : '#18181b';
       ctx.fillRect(22, 42, 26, 22); ctx.fillRect(80, 42, 26, 22);
-      ctx.fillStyle = isZombie ? '#dc2626' : '#ffffff';
+      ctx.fillStyle = isZombie ? '#b91c1c' : '#ffffff';
       ctx.fillRect(30, 48, 10, 10); ctx.fillRect(88, 48, 10, 10);
       ctx.fillStyle = isZombie ? '#450a0a' : '#7c2d12'; ctx.fillRect(38, 86, 52, 16);
-      if (isZombie) { ctx.fillStyle = '#e5e7eb'; ctx.fillRect(46, 86, 10, 8); ctx.fillRect(70, 86, 10, 8); }
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
     }
 
     function makeShirtTexture(isZombie) {
       const c = document.createElement('canvas'); c.width = 128; c.height = 128;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = isZombie ? '#2b5b5c' : '#2563eb'; ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = isZombie ? '#3b5249' : '#1d4ed8'; ctx.fillRect(0, 0, 128, 128);
       if (!isZombie) {
-        ctx.fillStyle = '#334155'; ctx.fillRect(24, 10, 80, 108);
-        ctx.fillStyle = '#f59e0b'; ctx.fillRect(24, 52, 80, 12);
+        ctx.fillStyle = '#3f3f46'; ctx.fillRect(24, 10, 80, 108);
+        ctx.fillStyle = '#d97706'; ctx.fillRect(24, 54, 80, 12);
       } else {
-        ctx.fillStyle = '#991b1b'; ctx.fillRect(36, 56, 24, 18); ctx.fillRect(74, 76, 18, 14);
+        ctx.fillStyle = '#7f1d1d'; ctx.fillRect(36, 56, 24, 18); ctx.fillRect(74, 76, 18, 14);
       }
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
     }
 
     function createBoxMaterials(frontTex, sideColor, topColor = sideColor) {
-      const sideMat = new THREE.MeshStandardMaterial({ color: sideColor, roughness: 0.8 });
-      const topMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.8 });
-      const frontMat = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.7 });
+      const sideMat = new THREE.MeshStandardMaterial({ color: sideColor, roughness: 0.85 });
+      const topMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.85 });
+      const frontMat = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.75 });
       return [sideMat, sideMat, topMat, sideMat, frontMat, sideMat];
     }
 
     const canvas = document.getElementById('gameCanvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(window.innerWidth, window.innerHeight);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x161d29);
-    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 140);
-    const camPos = new THREE.Vector3(0, 20, 18);
-    const camLook = new THREE.Vector3(0, 0, 0);
+    scene.background = new THREE.Color(0x5c4734);
+    scene.fog = new THREE.FogExp2(0x5c4734, 0.022);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
-    const dirLight = new THREE.DirectionalLight(0xfff4d6, 1.15);
-    dirLight.position.set(14, 24, 12); scene.add(dirLight);
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 120);
+    const camPos = new THREE.Vector3(0, 19, 17), camLook = new THREE.Vector3(0, 0, 0);
 
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(BASE_CFG.arenaLimit * 2.4, BASE_CFG.arenaLimit * 2.4),
-      new THREE.MeshStandardMaterial({ map: makeFloorTexture(), roughness: 0.9 })
+    scene.add(new THREE.HemisphereLight(0xf3d5b5, 0x3b2a1c, 1.05));
+    const dirLight = new THREE.DirectionalLight(0xffe8c2, 0.95);
+    dirLight.position.set(14, 22, 10); scene.add(dirLight);
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(BASE_CFG.arenaLimit * 3, BASE_CFG.arenaLimit * 3),
+      new THREE.MeshStandardMaterial({ map: makeWastelandTexture(), roughness: 0.96 })
     );
-    floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    ground.rotation.x = -Math.PI / 2; scene.add(ground);
 
+    // Dekorasi batu & semak kering di luar base (ringan, tanpa loop berat)
+    const propsGroup = new THREE.Group(); scene.add(propsGroup);
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x4b3b2c, roughness: 0.95 });
+    const bushMat = new THREE.MeshStandardMaterial({ color: 0x6b5b34, roughness: 0.92 });
+    for (let i = 0; i < 28; i++) {
+      const ang = (i / 28) * Math.PI * 2 + (i % 3) * 0.12;
+      const dist = BASE_CFG.halfSize + 4.5 + (i % 5) * 3.4;
+      const mesh = i % 3 === 0
+        ? new THREE.Mesh(new THREE.DodecahedronGeometry(0.75 + (i % 3) * 0.35, 0), bushMat)
+        : new THREE.Mesh(new THREE.DodecahedronGeometry(0.55 + (i % 4) * 0.25, 0), rockMat);
+      mesh.position.set(Math.cos(ang) * dist, 0.35, Math.sin(ang) * dist);
+      mesh.scale.y = 0.65; propsGroup.add(mesh);
+    }
+
+    // Model Base Pagar Kayu Berlapis + Tiang Sudut
     const baseGroup = new THREE.Group(); scene.add(baseGroup);
     const woodTex = makeWoodTexture();
-    const wallMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.85 });
+    const fenceMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.88 });
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x4a311b, roughness: 0.92 });
 
     function buildBase() {
       while (baseGroup.children.length) baseGroup.remove(baseGroup.children[0]);
-      const h = BASE_CFG.halfSize, t = BASE_CFG.wallThickness, yH = BASE_CFG.wallHeight, span = h * 2 + t;
-      const walls = [
-        [span, yH, t, 0, yH / 2, -h], [span, yH, t, 0, yH / 2, h],
-        [t, yH, span, -h, yH / 2, 0], [t, yH, span, h, yH / 2, 0]
+      const h = BASE_CFG.halfSize, t = BASE_CFG.wallThickness, span = h * 2 + t;
+      const sides = [
+        [0, -h, span, 1, 0], [0, h, span, 1, 0],
+        [-h, 0, span, 0, 1], [h, 0, span, 0, 1]
       ];
-      for (const [w, hh, d, x, y, z] of walls) {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), wallMat);
-        m.position.set(x, y, z); baseGroup.add(m);
+      for (const [x, z, len, sx, sz] of sides) {
+        // 2 palang horizontal (bawah & atas) biar kelihatan pagar, bukan balok mati
+        for (const y of [0.42, 1.15]) {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(sx ? len : t * 0.72, 0.34, sz ? len : t * 0.72), fenceMat);
+          rail.position.set(x, y, z); baseGroup.add(rail);
+        }
+        // Tiang pagar berjarak
+        for (let p = -h; p <= h; p += 2.4) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(t * 1.12, BASE_CFG.wallHeight + 0.25, t * 1.12), postMat);
+          post.position.set(sx ? p : x, (BASE_CFG.wallHeight + 0.25) / 2, sz ? p : z);
+          baseGroup.add(post);
+        }
       }
-      const core = new THREE.Mesh(
-        new THREE.CylinderGeometry(BASE_CFG.coreRadius * 0.88, BASE_CFG.coreRadius, 2.3, 12),
-        new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.75 })
-      );
-      core.position.y = 1.15; baseGroup.add(core);
-      const beacon = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.65, 0.65, 0.35, 16),
-        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, roughness: 0.4 })
-      );
-      beacon.position.y = 2.42; baseGroup.add(beacon);
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(BASE_CFG.coreRadius * 0.88, BASE_CFG.coreRadius, 2.2, 10), fenceMat);
+      core.position.y = 1.1; baseGroup.add(core);
+      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.32, 12), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x92400e }));
+      beacon.position.y = 2.34; baseGroup.add(beacon);
     }
     buildBase();
 
     function createHumanoid(isZombie) {
       const root = new THREE.Group();
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.72), createBoxMaterials(makeFaceTexture(isZombie), isZombie ? 0x5c8f5c : 0xe5b88b));
-      head.position.y = 1.62; root.add(head);
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.92, 0.48), createBoxMaterials(makeShirtTexture(isZombie), isZombie ? 0x2b5b5c : 0x2563eb));
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.7), createBoxMaterials(makeFaceTexture(isZombie), isZombie ? 0x567d4a : 0xd4a373));
+      head.position.y = 1.6; root.add(head);
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.9, 0.46), createBoxMaterials(makeShirtTexture(isZombie), isZombie ? 0x3b5249 : 0x1d4ed8));
       torso.position.y = 0.82; root.add(torso);
-      const armGeo = new THREE.BoxGeometry(0.24, 0.76, 0.24);
-      const armMat = new THREE.MeshStandardMaterial({ color: isZombie ? 0x5c8f5c : 0x334155 });
-      const leftArm = new THREE.Mesh(armGeo, armMat); leftArm.position.set(-0.56, 0.88, isZombie ? 0.24 : 0);
-      const rightArm = new THREE.Mesh(armGeo, armMat); rightArm.position.set(0.56, 0.88, isZombie ? 0.24 : 0);
+      const armGeo = new THREE.BoxGeometry(0.24, 0.74, 0.24), armMat = new THREE.MeshStandardMaterial({ color: isZombie ? 0x567d4a : 0x3f3f46 });
+      const leftArm = new THREE.Mesh(armGeo, armMat); leftArm.position.set(-0.55, 0.88, isZombie ? 0.24 : 0);
+      const rightArm = new THREE.Mesh(armGeo, armMat); rightArm.position.set(0.55, 0.88, isZombie ? 0.24 : 0);
       if (isZombie) { leftArm.rotation.x = rightArm.rotation.x = -Math.PI * 0.45; }
       root.add(leftArm, rightArm);
       if (!isZombie) {
-        const gun = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.95), new THREE.MeshStandardMaterial({ color: 0x111827 }));
-        gun.position.set(0.45, 0.95, 0.58); root.add(gun);
+        const gun = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.95), new THREE.MeshStandardMaterial({ color: 0x18181b }));
+        gun.position.set(0.42, 0.94, 0.56); root.add(gun);
       }
-      const legGeo = new THREE.BoxGeometry(0.3, 0.56, 0.3);
-      const legMat = new THREE.MeshStandardMaterial({ color: isZombie ? 0x1e293b : 0x0f172a });
+      const legGeo = new THREE.BoxGeometry(0.28, 0.56, 0.28), legMat = new THREE.MeshStandardMaterial({ color: 0x1c1917 });
       const leftLeg = new THREE.Mesh(legGeo, legMat); leftLeg.position.set(-0.22, 0.28, 0);
       const rightLeg = new THREE.Mesh(legGeo, legMat); rightLeg.position.set(0.22, 0.28, 0);
       root.add(leftLeg, rightLeg);
@@ -256,15 +291,13 @@
 
     const playerRig = createHumanoid(false);
     scene.add(playerRig.root);
-        let mode = 'menu'; // 'menu' | 'playing' | 'gameover'
-    let state = {};
+      let mode = 'menu', state = {};
     const bullets = [], zombies = [], particles = [];
+    const bulletGeo = new THREE.BoxGeometry(0.16, 0.16, 0.55);
+    const bulletMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
 
-    const menuScreen = document.getElementById('menuScreen');
-    const overlay = document.getElementById('overlay');
-    const hud = document.getElementById('hud');
-    const hint = document.getElementById('hint');
-    const repairBtn = document.getElementById('repairBtn');
+    const menuScreen = document.getElementById('menuScreen'), overlay = document.getElementById('overlay');
+    const hud = document.getElementById('hud'), hint = document.getElementById('hint'), repairBtn = document.getElementById('repairBtn');
 
     function setMode(nextMode) {
       mode = nextMode;
@@ -275,10 +308,7 @@
     }
 
     function clearList(arr) {
-      while (arr.length) {
-        const item = arr.pop();
-        scene.remove(item.mesh || item.rig.root);
-      }
+      while (arr.length) { const item = arr.pop(); scene.remove(item.mesh || item.rig.root); }
     }
 
     function resetGame() {
@@ -286,10 +316,9 @@
       state = {
         score: 0, wave: 1, waveKills: 0, hpPlayer: 100, maxHpPlayer: 100,
         hpBase: 100, maxHpBase: 100, shootCooldown: 0, spawnTimer: 0.6, animTime: 0,
-        playerPos: new THREE.Vector3(0, 0, 4.2), playerYaw: 0
+        playerPos: new THREE.Vector3(0, 0, 4.0), playerYaw: 0
       };
-      playerRig.root.position.copy(state.playerPos);
-      updateHUD();
+      playerRig.root.position.copy(state.playerPos); updateHUD();
     }
 
     let dragActive = false, dragStart = { x: 0, y: 0 }, moveVec = { x: 0, z: 0 };
@@ -321,29 +350,26 @@
 
     function spawnZombie() {
       const rig = createHumanoid(true);
-      const angle = Math.random() * Math.PI * 2;
-      const dist = BASE_CFG.halfSize + 10 + Math.random() * 8;
-      rig.root.position.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
+      const ang = Math.random() * Math.PI * 2, dist = BASE_CFG.halfSize + 9 + Math.random() * 6;
+      rig.root.position.set(Math.cos(ang) * dist, 0, Math.sin(ang) * dist);
       scene.add(rig.root);
-      zombies.push({ rig, hp: 30 + (state.wave - 1) * 10, speed: 2.1 + Math.min(2.2, state.wave * 0.16), attackTimer: 0, walkPhase: Math.random() * Math.PI * 2 });
+      zombies.push({ rig, hp: 30 + (state.wave - 1) * 10, speed: 2.1 + Math.min(2.0, state.wave * 0.15), attackTimer: 0, walkPhase: Math.random() * 6.28 });
     }
 
-    function spawnExplosion(pos, color = 0x4ade80, count = 10) {
+    function spawnExplosion(pos, color = 0x4ade80, count = 8) {
       playExplosion();
       for (let i = 0; i < count; i++) {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), new THREE.MeshBasicMaterial({ color }));
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshBasicMaterial({ color }));
         mesh.position.set(pos.x, 0.9, pos.z); scene.add(mesh);
-        const ang = Math.random() * Math.PI * 2, spd = 2 + Math.random() * 5;
-        particles.push({ mesh, vel: new THREE.Vector3(Math.cos(ang) * spd, 2 + Math.random() * 4, Math.sin(ang) * spd), life: 0.45 + Math.random() * 0.25 });
+        const ang = Math.random() * Math.PI * 2, spd = 2 + Math.random() * 4.5;
+        particles.push({ mesh, vel: new THREE.Vector3(Math.cos(ang) * spd, 2 + Math.random() * 3.5, Math.sin(ang) * spd), life: 0.4 + Math.random() * 0.2 });
       }
     }
 
     function resolvePlayerCollisions(pos) {
       const inner = BASE_CFG.halfSize - BASE_CFG.wallThickness * 0.5 - BASE_CFG.playerRadius;
-      pos.x = THREE.MathUtils.clamp(pos.x, -inner, inner);
-      pos.z = THREE.MathUtils.clamp(pos.z, -inner, inner);
-      const minCore = BASE_CFG.coreRadius + BASE_CFG.playerRadius;
-      const dSq = pos.x * pos.x + pos.z * pos.z;
+      pos.x = THREE.MathUtils.clamp(pos.x, -inner, inner); pos.z = THREE.MathUtils.clamp(pos.z, -inner, inner);
+      const minCore = BASE_CFG.coreRadius + BASE_CFG.playerRadius, dSq = pos.x * pos.x + pos.z * pos.z;
       if (dSq < minCore * minCore) {
         const d = Math.sqrt(dSq) || 0.0001;
         pos.x = (pos.x / d) * minCore; pos.z = (pos.z / d) * minCore;
@@ -354,12 +380,11 @@
       const pos = z.rig.root.position, h = BASE_CFG.halfSize, r = BASE_CFG.zombieRadius;
       if (Math.abs(pos.x) < h + r && Math.abs(pos.z) < h + r) {
         const penX = (h + r) - Math.abs(pos.x), penZ = (h + r) - Math.abs(pos.z);
-        if (penX < penZ) pos.x = (pos.x >= 0 ? 1 : -1) * (h + r);
-        else pos.z = (pos.z >= 0 ? 1 : -1) * (h + r);
+        if (penX < penZ) pos.x = (pos.x >= 0 ? 1 : -1) * (h + r); else pos.z = (pos.z >= 0 ? 1 : -1) * (h + r);
         z.attackTimer -= dt;
         if (z.attackTimer <= 0) {
           state.hpBase = Math.max(0, state.hpBase - (3.5 + state.wave * 0.6));
-          z.attackTimer = 0.85; spawnExplosion(pos, 0xf59e0b, 4);
+          z.attackTimer = 0.85; spawnExplosion(pos, 0xf59e0b, 3);
         }
         return true;
       }
@@ -374,7 +399,7 @@
     }
 
     function gameOver(reason) {
-      document.getElementById('overlayTitle').textContent = 'GAME OVER';
+      document.getElementById('overlayTitle').textContent = 'SEKTOR JATUH';
       document.getElementById('overlayStats').textContent = `${reason} • Wave ${state.wave} • Skor ${state.score}`;
       setMode('gameover');
     }
@@ -382,33 +407,29 @@
     let lastTime = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
+      const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
 
       if (mode === 'menu') {
-        const t = now * 0.00035;
-        camPos.set(Math.cos(t) * 19, 17, Math.sin(t) * 19);
-        camera.position.copy(camPos);
-        camera.lookAt(0, 1, 0);
-        playerRig.root.rotation.y = Math.sin(now * 0.002) * 0.4;
+        const t = now * 0.0003;
+        camPos.set(Math.cos(t) * 18, 16, Math.sin(t) * 18);
+        camera.position.copy(camPos); camera.lookAt(0, 1, 0);
       } else if (mode === 'playing') {
         state.animTime += dt;
-        state.playerPos.x += moveVec.x * 5.6 * dt;
-        state.playerPos.z += moveVec.z * 5.6 * dt;
+        state.playerPos.x += moveVec.x * 5.6 * dt; state.playerPos.z += moveVec.z * 5.6 * dt;
         resolvePlayerCollisions(state.playerPos);
         playerRig.root.position.copy(state.playerPos);
 
         const moving = Math.hypot(moveVec.x, moveVec.z) > 0.05;
-        const legSwing = moving ? Math.sin(state.animTime * 12) * 0.55 : 0;
-        playerRig.leftLeg.rotation.x = legSwing; playerRig.rightLeg.rotation.x = -legSwing;
+        const swing = moving ? Math.sin(state.animTime * 12) * 0.55 : 0;
+        playerRig.leftLeg.rotation.x = swing; playerRig.rightLeg.rotation.x = -swing;
 
         state.spawnTimer -= dt;
-        if (state.spawnTimer <= 0 && zombies.length < 18 + state.wave * 3) {
-          spawnZombie(); state.spawnTimer = Math.max(0.55, 1.85 - state.wave * 0.14);
+        if (state.spawnTimer <= 0 && zombies.length < 16 + state.wave * 2) {
+          spawnZombie(); state.spawnTimer = Math.max(0.6, 1.8 - state.wave * 0.13);
         }
 
         state.shootCooldown -= dt;
-        let nearest = null, bestDist = 24;
+        let nearest = null, bestDist = BASE_CFG.gunRange;
         for (const z of zombies) {
           const d = z.rig.root.position.distanceTo(state.playerPos);
           if (d < bestDist) { bestDist = d; nearest = z; }
@@ -417,24 +438,27 @@
           const dx = nearest.rig.root.position.x - state.playerPos.x, dz = nearest.rig.root.position.z - state.playerPos.z;
           state.playerYaw = Math.atan2(dx, dz);
           if (state.shootCooldown <= 0) {
-            const bMesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-            bMesh.position.set(state.playerPos.x, 1.0, state.playerPos.z); scene.add(bMesh);
-            bullets.push({ mesh: bMesh, vel: new THREE.Vector3(dx, 0, dz).normalize().multiplyScalar(22), life: 1.3 });
-            state.shootCooldown = 0.24; playShoot();
+            const dir = new THREE.Vector3(dx, 0, dz).normalize();
+            const mesh = new THREE.Mesh(bulletGeo, bulletMat);
+            mesh.position.set(state.playerPos.x + dir.x * 0.9, 0.96, state.playerPos.z + dir.z * 0.9);
+            mesh.rotation.y = state.playerYaw; scene.add(mesh);
+            bullets.push({ mesh, vel: dir.multiplyScalar(BASE_CFG.bulletSpeed), life: BASE_CFG.bulletLife, traveled: 0 });
+            state.shootCooldown = BASE_CFG.fireRate; playShoot();
           }
         } else if (moving) state.playerYaw = Math.atan2(moveVec.x, moveVec.z);
         playerRig.root.rotation.y = state.playerYaw;
 
         for (let i = bullets.length - 1; i >= 0; i--) {
-          const b = bullets[i];
-          b.mesh.position.addScaledVector(b.vel, dt); b.life -= dt;
+          const b = bullets[i], step = b.vel.length() * dt;
+          b.mesh.position.addScaledVector(b.vel, dt);
+          b.life -= dt; b.traveled += step;
           let hit = false;
           for (let j = zombies.length - 1; j >= 0; j--) {
             const z = zombies[j];
-            if (b.mesh.position.distanceTo(z.rig.root.position.clone().setY(1.0)) < 0.85) {
+            if (b.mesh.position.distanceTo(z.rig.root.position.clone().setY(0.96)) < 0.85) {
               z.hp -= 16; hit = true;
               if (z.hp <= 0) {
-                spawnExplosion(z.rig.root.position, 0x4ade80, 12);
+                spawnExplosion(z.rig.root.position, 0x4ade80, 9);
                 scene.remove(z.rig.root); zombies.splice(j, 1);
                 state.score += 15; state.waveKills += 1;
                 if (state.waveKills >= 8 + state.wave * 3) { state.wave += 1; state.waveKills = 0; }
@@ -442,7 +466,7 @@
               break;
             }
           }
-          if (hit || b.life <= 0) { scene.remove(b.mesh); bullets.splice(i, 1); }
+          if (hit || b.life <= 0 || b.traveled >= BASE_CFG.gunRange) { scene.remove(b.mesh); bullets.splice(i, 1); }
         }
 
         for (const z of zombies) {
@@ -463,13 +487,13 @@
         }
 
         const isPortrait = window.innerHeight > window.innerWidth;
-        const targetCam = new THREE.Vector3(state.playerPos.x * 0.55, isPortrait ? 23 : 16, state.playerPos.z * 0.55 + (isPortrait ? 19 : 14));
+        const targetCam = new THREE.Vector3(state.playerPos.x * 0.5, isPortrait ? 22 : 15, state.playerPos.z * 0.5 + (isPortrait ? 18 : 13));
         camPos.lerp(targetCam, 1 - Math.exp(-6 * dt)); camera.position.copy(camPos);
         camLook.lerp(new THREE.Vector3(state.playerPos.x * 0.35, 0.5, state.playerPos.z * 0.35), 1 - Math.exp(-8 * dt));
         camera.lookAt(camLook);
 
-        if (state.hpBase <= 0) gameOver('Benteng hancur!');
-        else if (state.hpPlayer <= 0) gameOver('Pemain tumbang!');
+        if (state.hpBase <= 0) gameOver('Pagar benteng jebol.');
+        else if (state.hpPlayer <= 0) gameOver('Pemain tumbang.');
         updateHUD();
       }
       renderer.render(scene, camera);
@@ -484,3 +508,4 @@
   </script>
 </body>
 </html>
+  
