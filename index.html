@@ -9,17 +9,19 @@
     #hud { position: absolute; top: 15px; left: 15px; color: #fff; font-size: 18px; font-weight: bold; text-shadow: 1px 1px 3px #000; z-index: 10; }
     #hp-bar { width: 160px; height: 14px; background: #333; border: 2px solid #fff; margin-top: 6px; border-radius: 7px; overflow: hidden; }
     #hp-fill { width: 100%; height: 100%; background: #00ff66; transition: width 0.2s; }
+    #hurt { position: absolute; inset: 0; background: radial-gradient(circle, transparent 50%, rgba(255,0,0,0.45)); opacity: 0; pointer-events: none; transition: opacity 0.15s; z-index: 5; }
     #info { position: absolute; bottom: 20px; width: 100%; text-align: center; color: #bbb; font-size: 14px; pointer-events: none; z-index: 10; }
     #gameover { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.85); color: white; flex-direction: column; align-items: center; justify-content: center; z-index: 20; }
     button { padding: 12px 28px; font-size: 18px; font-weight: bold; background: #ff3355; color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 15px; }
   </style>
 </head>
 <body>
+  <div id="hurt"></div>
   <div id="hud">
     <div>WAVE: <span id="wave">1</span> | SKOR: <span id="skor">0</span></div>
     <div id="hp-bar"><div id="hp-fill"></div></div>
   </div>
-  <div id="info">Geser layar (atau WASD / Panah) untuk bergerak — Tembak Otomatis!</div>
+  <div id="info">Sentuh & geser layar untuk bergerak + aktifkan suara!</div>
   <div id="gameover">
     <h1>KAMU KALAH!</h1>
     <p id="final-skor">Skor Akhir: 0</p>
@@ -27,16 +29,51 @@
   </div>
 
   <script>
+    const host = ['cdnjs', 'cloudflare', 'com'].join('.');
+    const path = ['ajax', 'libs', 'three.js', 'r128', 'three.min.js'].join('/');
     const s = document.createElement('script');
-    s.src = 'https://' + 'https://cloudflare.com' + '/ajax/libs/three.js/r128/three.min.js';
+    s.src = 'https:/' + '/' + host + '/' + path;
     s.onload = initGame;
     document.head.appendChild(s);
+
+    let audioCtx = null;
+    function playSound(type) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === 'shoot') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.08);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now); osc.stop(now + 0.08);
+      } else if (type === 'boom') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(30, now + 0.25);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now); osc.stop(now + 0.25);
+      } else if (type === 'wave') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(330, now);
+        osc.frequency.setValueAtTime(440, now + 0.1);
+        osc.frequency.setValueAtTime(660, now + 0.2);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now); osc.stop(now + 0.45);
+      }
+    }
 
     function initGame() {
       const scene = new THREE.Scene();
       scene.fog = new THREE.Fog(0x0a0a0f, 15, 45);
       const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-      
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
       document.body.appendChild(renderer.domElement);
@@ -46,63 +83,56 @@
       dirLight.position.set(10, 20, 10);
       scene.add(dirLight);
 
-      const arena = new THREE.Mesh(
-        new THREE.PlaneGeometry(40, 40),
-        new THREE.MeshStandardMaterial({ color: 0x1e222d })
-      );
+      const arena = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x1e222d }));
       arena.rotation.x = -Math.PI / 2;
       scene.add(arena);
+      scene.add(new THREE.GridHelper(40, 20, 0x3b4458, 0x282e3d));
 
-      const grid = new THREE.GridHelper(40, 20, 0x3b4458, 0x282e3d);
-      scene.add(grid);
+      const playerGroup = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.3, 16), new THREE.MeshStandardMaterial({ color: 0x00d4ff }));
+      body.position.y = 0.65;
+      const gun = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.8), new THREE.MeshStandardMaterial({ color: 0x333333 }));
+      gun.position.set(0.35, 0.85, 0.4);
+      playerGroup.add(body, gun);
+      scene.add(playerGroup);
 
-      const player = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.5, 0.5, 1.4, 16),
-        new THREE.MeshStandardMaterial({ color: 0x00d4ff })
-      );
-      player.position.y = 0.7;
-      scene.add(player);
+      let hp = 100, skor = 0, wave = 1, gameOver = false, shake = 0;
+      let zombies = [], peluru = [], partikel = [];
+      let moveX = 0, moveZ = 0, touchStartX = 0, touchStartY = 0;
 
-      let hp = 100, skor = 0, wave = 1, gameOver = false;
-      let zombies = [], peluru = [];
-      let moveX = 0, moveZ = 0;
-
-      let touchStartX = 0, touchStartY = 0;
       window.addEventListener('touchstart', e => {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      });
+        playSound('wave');
+        touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY;
+      }, { once: true });
+      window.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; });
       window.addEventListener('touchmove', e => {
-        const dx = e.touches[0].clientX - touchStartX;
-        const dy = e.touches[0].clientY - touchStartY;
+        const dx = e.touches[0].clientX - touchStartX, dy = e.touches[0].clientY - touchStartY;
         const dist = Math.hypot(dx, dy);
-        if (dist > 5) {
-          moveX = dx / dist;
-          moveZ = dy / dist;
-        }
+        if (dist > 5) { moveX = dx / dist; moveZ = dy / dist; }
       });
       window.addEventListener('touchend', () => { moveX = 0; moveZ = 0; });
 
       const keys = {};
       window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
       window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+          function buatLedakan(pos, warna) {
+        for (let i = 0; i < 8; i++) {
+          const p = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshBasicMaterial({ color: warna }));
+          p.position.copy(pos);
+          p.userData = { vel: new THREE.Vector3((Math.random() - 0.5) * 0.3, Math.random() * 0.25 + 0.1, (Math.random() - 0.5) * 0.3), life: 25 };
+          scene.add(p); partikel.push(p);
+        }
+      }
 
       function spawnWave(jumlah) {
         for (let i = 0; i < jumlah; i++) {
           const isTank = wave >= 2 && i % 4 === 0;
-          const z = new THREE.Mesh(
-            new THREE.BoxGeometry(isTank ? 1.3 : 0.9, isTank ? 1.9 : 1.4, isTank ? 1.3 : 0.9),
-            new THREE.MeshStandardMaterial({ color: isTank ? 0xaa00ff : 0x44cc44 })
-          );
-          const angle = Math.random() * Math.PI * 2;
-          const radius = 16 + Math.random() * 4;
+          const warna = isTank ? 0xaa00ff : 0x44cc44;
+          const z = new THREE.Mesh(new THREE.BoxGeometry(isTank ? 1.3 : 0.9, isTank ? 1.9 : 1.4, isTank ? 1.3 : 0.9), new THREE.MeshStandardMaterial({ color: warna }));
+          const angle = Math.random() * Math.PI * 2, radius = 16 + Math.random() * 4;
           z.position.set(Math.cos(angle) * radius, isTank ? 0.95 : 0.7, Math.sin(angle) * radius);
-          z.userData = {
-            hp: isTank ? 4 + wave : 2 + Math.floor(wave / 2),
-            speed: isTank ? 0.03 + wave * 0.003 : 0.04 + wave * 0.005
-          };
-          scene.add(z);
-          zombies.push(z);
+          z.userData = { hp: isTank ? 4 + wave : 2 + Math.floor(wave / 2), speed: isTank ? 0.03 + wave * 0.003 : 0.04 + wave * 0.005, baseY: isTank ? 0.95 : 0.7, warna: warna, offset: Math.random() * 10 };
+          scene.add(z); zombies.push(z);
         }
       }
       spawnWave(5);
@@ -111,78 +141,78 @@
         if (zombies.length === 0) return;
         let terdekat = null, minJarak = 18;
         for (let z of zombies) {
-          const d = player.position.distanceTo(z.position);
+          const d = playerGroup.position.distanceTo(z.position);
           if (d < minJarak) { minJarak = d; terdekat = z; }
         }
         if (!terdekat) return;
-
-        const b = new THREE.Mesh(
-          new THREE.SphereGeometry(0.18, 8, 8),
-          new THREE.MeshBasicMaterial({ color: 0xffee00 })
-        );
-        b.position.copy(player.position);
-        const dir = new THREE.Vector3().subVectors(terdekat.position, player.position).normalize();
-        b.userData = { vel: dir.multiplyScalar(0.55) };
-        scene.add(b);
-        peluru.push(b);
+        playerGroup.lookAt(terdekat.position.x, playerGroup.position.y, terdekat.position.z);
+        playSound('shoot'); shake = 0.12;
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffee00 }));
+        b.position.set(playerGroup.position.x, 0.85, playerGroup.position.z);
+        const dir = new THREE.Vector3().subVectors(terdekat.position, playerGroup.position).setY(0).normalize();
+        b.userData = { vel: dir.multiplyScalar(0.6) };
+        scene.add(b); peluru.push(b);
       }
 
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
       });
 
       let frame = 0;
+      const hurtEl = document.getElementById('hurt');
       function animate() {
         if (gameOver) return;
-        requestAnimationFrame(animate);
+        requestAnimationFrame(animate); frame++;
 
         let kx = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);
         let kz = (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0);
-        if (kx !== 0 || kz !== 0) {
-          const len = Math.hypot(kx, kz);
-          moveX = kx / len; moveZ = kz / len;
-        } else if (!('ontouchstart' in window)) {
-          moveX = 0; moveZ = 0;
-        }
+        if (kx !== 0 || kz !== 0) { const len = Math.hypot(kx, kz); moveX = kx / len; moveZ = kz / len; }
+        else if (!('ontouchstart' in window)) { moveX = 0; moveZ = 0; }
 
-        player.position.x = Math.max(-18, Math.min(18, player.position.x + moveX * 0.14));
-        player.position.z = Math.max(-18, Math.min(18, player.position.z + moveZ * 0.14));
+        playerGroup.position.x = Math.max(-18, Math.min(18, playerGroup.position.x + moveX * 0.15));
+        playerGroup.position.z = Math.max(-18, Math.min(18, playerGroup.position.z + moveZ * 0.15));
+        body.position.y = Math.hypot(moveX, moveZ) > 0.1 ? 0.65 + Math.abs(Math.sin(frame * 0.25)) * 0.15 : 0.65;
 
-        camera.position.set(player.position.x, 12, player.position.z + 11);
-        camera.lookAt(player.position);
+        shake *= 0.85;
+        camera.position.set(playerGroup.position.x + (Math.random() - 0.5) * shake, 12, playerGroup.position.z + 11 + (Math.random() - 0.5) * shake);
+        camera.lookAt(playerGroup.position);
 
-        if (++frame % 22 === 0) tembakOtomatis();
+        if (frame % 20 === 0) tembakOtomatis();
 
         for (let i = peluru.length - 1; i >= 0; i--) {
-          let b = peluru[i];
-          b.position.add(b.userData.vel);
-          if (b.position.length() > 30) {
-            scene.remove(b); peluru.splice(i, 1); continue;
-          }
+          let b = peluru[i]; b.position.add(b.userData.vel);
+          if (b.position.length() > 35) { scene.remove(b); peluru.splice(i, 1); continue; }
           for (let j = zombies.length - 1; j >= 0; j--) {
             let z = zombies[j];
-            if (b.position.distanceTo(z.position) < 0.85) {
-              z.userData.hp--;
+            if (b.position.distanceTo(z.position) < 0.9) {
+              z.userData.hp--; z.material.emissive.setHex(0xffffff);
+              setTimeout(() => { if (z.material) z.material.emissive.setHex(0x000000); }, 70);
               scene.remove(b); peluru.splice(i, 1);
               if (z.userData.hp <= 0) {
+                playSound('boom'); buatLedakan(z.position, z.userData.warna);
                 scene.remove(z); zombies.splice(j, 1);
-                skor += 10;
-                document.getElementById('skor').innerText = skor;
+                skor += 10; document.getElementById('skor').innerText = skor;
               }
               break;
             }
           }
         }
 
-        for (let z of zombies) {
-          const dir = new THREE.Vector3().subVectors(player.position, z.position).normalize();
-          z.position.add(dir.multiplyScalar(z.userData.speed));
-          z.lookAt(player.position);
+        for (let i = partikel.length - 1; i >= 0; i--) {
+          let p = partikel[i]; p.position.add(p.userData.vel); p.userData.vel.y -= 0.015; p.scale.multiplyScalar(0.93);
+          if (--p.userData.life <= 0) { scene.remove(p); partikel.splice(i, 1); }
+        }
 
-          if (z.position.distanceTo(player.position) < 1.0) {
-            hp -= 0.4;
+        let kenaSerang = false;
+        for (let z of zombies) {
+          const dir = new THREE.Vector3().subVectors(playerGroup.position, z.position).setY(0).normalize();
+          z.position.add(dir.multiplyScalar(z.userData.speed));
+          z.position.y = z.userData.baseY + Math.abs(Math.sin(frame * 0.18 + z.userData.offset)) * 0.14;
+          z.rotation.z = Math.sin(frame * 0.18 + z.userData.offset) * 0.1;
+          z.lookAt(playerGroup.position.x, z.position.y, playerGroup.position.z);
+          if (z.position.distanceTo(playerGroup.position) < 1.05) {
+            kenaSerang = true; hp -= 0.45;
             document.getElementById('hp-fill').style.width = Math.max(0, hp) + '%';
             if (hp <= 0) {
               gameOver = true;
@@ -191,15 +221,13 @@
             }
           }
         }
+        hurtEl.style.opacity = kenaSerang ? '1' : '0';
 
         if (zombies.length === 0) {
-          wave++;
-          document.getElementById('wave').innerText = wave;
-          hp = Math.min(100, hp + 20);
-          document.getElementById('hp-fill').style.width = hp + '%';
+          wave++; playSound('wave'); document.getElementById('wave').innerText = wave;
+          hp = Math.min(100, hp + 20); document.getElementById('hp-fill').style.width = hp + '%';
           spawnWave(4 + wave * 2);
         }
-
         renderer.render(scene, camera);
       }
       animate();
