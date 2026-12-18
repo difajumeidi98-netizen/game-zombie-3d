@@ -1,376 +1,486 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Zombie Base Defense 3D</title>
   <style>
-    body { margin: 0; overflow: hidden; background: #090b10; font-family: sans-serif; touch-action: none; }
-    #hud { position: absolute; top: 12px; left: 12px; color: #fff; font-size: 15px; font-weight: bold; text-shadow: 1px 1px 3px #000; z-index: 10; }
-    .bar-wrap { width: 150px; height: 11px; background: #222; border: 1.5px solid #fff; margin: 4px 0 8px; border-radius: 6px; overflow: hidden; }
-    #hp-fill { width: 100%; height: 100%; background: #00ff66; transition: width 0.2s; }
-    #base-fill { width: 100%; height: 100%; background: #ffaa00; transition: width 0.2s; }
-    #repair-btn { position: absolute; top: 15px; right: 15px; padding: 10px 14px; font-size: 13px; font-weight: bold; background: #ff9900; color: #111; border: 2px solid #fff; border-radius: 8px; z-index: 10; cursor: pointer; }
-    #hurt { position: absolute; inset: 0; background: radial-gradient(circle, transparent 50%, rgba(255,0,0,0.45)); opacity: 0; pointer-events: none; transition: opacity 0.15s; z-index: 5; }
-    #info { position: absolute; bottom: 16px; width: 100%; text-align: center; color: #ccc; font-size: 13px; pointer-events: none; z-index: 10; }
-    #gameover { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.88); color: white; flex-direction: column; align-items: center; justify-content: center; z-index: 20; text-align: center; }
-    #gameover button { padding: 12px 28px; font-size: 18px; font-weight: bold; background: #ff3355; color: white; border: none; border-radius: 8px; margin-top: 15px; cursor: pointer; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #141923; color: #fff;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #hud {
+      position: fixed; top: 10px; left: 10px; right: 10px;
+      display: none; justify-content: space-between; align-items: flex-start;
+      gap: 10px; pointer-events: none; z-index: 10;
+    }
+    .stats {
+      background: rgba(10, 14, 22, 0.75); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px; padding: 8px 12px; min-width: 195px; backdrop-filter: blur(4px);
+    }
+    .stats-top { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+    .bar-label { font-size: 11px; opacity: 0.9; margin-bottom: 2px; }
+    .bar { width: 100%; height: 10px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+    .bar-fill { height: 100%; width: 100%; transition: width 0.12s linear; }
+    #hpPlayerBar { background: #22c55e; }
+    #hpBaseBar { background: #f59e0b; }
+    #repairBtn {
+      pointer-events: auto; background: linear-gradient(180deg, #ffb020, #ea7b00);
+      color: #161108; font-weight: 800; font-size: 13px; border: none;
+      border-radius: 12px; padding: 11px 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.35); cursor: pointer;
+    }
+    #repairBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+    #hint {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(10, 14, 22, 0.75); padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; white-space: nowrap; z-index: 10; pointer-events: none; display: none;
+    }
+    .screen {
+      position: fixed; inset: 0; background: rgba(10, 14, 22, 0.86);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: 14px; z-index: 20; text-align: center; padding: 24px;
+    }
+    #overlay { display: none; }
+    .card {
+      background: rgba(22, 29, 41, 0.95); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px; padding: 22px; max-width: 360px; width: 100%;
+    }
+    .card h1 { font-size: 24px; margin-bottom: 8px; }
+    .card p { font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 16px; }
+    .btn-primary {
+      width: 100%; background: #22c55e; color: #06130a; border: none;
+      border-radius: 12px; padding: 13px 18px; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%; margin-top: 8px; background: rgba(255,255,255,0.12); color: #fff;
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; padding: 11px 16px;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div id="hurt"></div>
+  <canvas id="gameCanvas"></canvas>
+
   <div id="hud">
-    <div>WAVE: <span id="wave">1</span> | SKOR: <span id="skor">0</span></div>
-    <div>HP Pemain:</div>
-    <div class="bar-wrap"><div id="hp-fill"></div></div>
-    <div>HP Benteng:</div>
-    <div class="bar-wrap"><div id="base-fill"></div></div>
-  </div>
-  <button id="repair-btn" onclick="perbaikiBenteng()">Perbaiki Benteng (50 Skor)</button>
-  <div id="info">Geser layar untuk bergerak • Lindungi benteng & bertahan hidup!</div>
-  <div id="gameover">
-    <h1 id="go-title">BENTENG HANCUR!</h1>
-    <p id="final-skor">Skor Akhir: 0</p>
-    <button onclick="location.reload()">Main Lagi</button>
+    <div class="stats">
+      <div class="stats-top" id="hudTop">WAVE: 1 | SKOR: 0</div>
+      <div class="bar-label">HP Pemain:</div>
+      <div class="bar"><div class="bar-fill" id="hpPlayerBar"></div></div>
+      <div class="bar-label">HP Benteng:</div>
+      <div class="bar"><div class="bar-fill" id="hpBaseBar"></div></div>
+    </div>
+    <button id="repairBtn">Perbaiki Benteng (50 Skor)</button>
   </div>
 
+  <div id="hint">Geser layar untuk bergerak • Auto-shoot aktif • Lindungi Benteng</div>
+
+  <div id="menuScreen" class="screen">
+    <div class="card">
+      <h1>Zombie Base Defense 3D</h1>
+      <p>Mode Menu aktif. Pemain terkunci di dalam base yang lebih luas, zombie menyerang pagar benteng (tidak nembus), dan kamu bisa repair pakai skor.</p>
+      <button id="startBtn" class="btn-primary">Mulai Main</button>
+    </div>
+  </div>
+
+  <div id="overlay" class="screen">
+    <div class="card">
+      <h1 id="overlayTitle">GAME OVER</h1>
+      <p id="overlayStats"></p>
+      <button id="restartBtn" class="btn-primary">Main Lagi</button>
+      <button id="backMenuBtn" class="btn-secondary">Kembali ke Menu</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
-    const host = ['cdnjs', 'cloudflare', 'com'].join('.');
-    const path = ['ajax', 'libs', 'three.js', 'r128', 'three.min.js'].join('/');
-    const s = document.createElement('script');
-    s.src = 'https:/' + '/' + host + '/' + path;
-    s.onload = initGame;
-    document.head.appendChild(s);
+      const BASE_CFG = {
+      halfSize: 7.2, wallThickness: 0.75, wallHeight: 1.5, coreRadius: 1.45,
+      playerRadius: 0.45, zombieRadius: 0.5, arenaLimit: 30, repairCost: 50, repairAmount: 30
+    };
 
-    // Generator Tekstur Prosedural (Muka, Baju, Lantai, Tembok Benteng)
-    function buatTekstur(jenis) {
-      const c = document.createElement('canvas');
-      c.width = 128; c.height = 128;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+    function playTone(freq, type = 'square', duration = 0.08, gainVal = 0.06) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + duration);
+    }
+    const playShoot = () => playTone(620, 'square', 0.06, 0.045);
+    const playExplosion = () => playTone(110, 'sawtooth', 0.24, 0.09);
+    const playRepair = () => playTone(440, 'triangle', 0.14, 0.08);
+
+    function makeFloorTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
-
-      if (jenis === 'mukaZombie') {
-        ctx.fillStyle = '#4e8c45'; ctx.fillRect(0, 0, 128, 128);
-        ctx.fillStyle = '#2d5727'; ctx.fillRect(10, 15, 35, 25); ctx.fillRect(80, 70, 30, 35);
-        ctx.fillStyle = '#ff2222'; ctx.fillRect(28, 42, 22, 16); ctx.fillRect(78, 42, 22, 16); // Mata merah
-        ctx.fillStyle = '#1a0a0a'; ctx.fillRect(34, 82, 60, 24); // Mulut
-        ctx.fillStyle = '#e6e0c5'; ctx.fillRect(40, 82, 10, 10); ctx.fillRect(62, 82, 10, 10); ctx.fillRect(75, 96, 10, 10); // Gigi
-      } else if (jenis === 'bajuZombie') {
-        ctx.fillStyle = '#2c3e50'; ctx.fillRect(0, 0, 128, 128);
-        ctx.fillStyle = '#8b0000'; ctx.fillRect(20, 30, 35, 45); ctx.fillRect(75, 65, 30, 30); // Bercak darah
-        ctx.fillStyle = '#4e8c45'; ctx.fillRect(15, 85, 25, 30); // Robekan baju
-      } else if (jenis === 'mukaPlayer') {
-        ctx.fillStyle = '#f1c27d'; ctx.fillRect(0, 0, 128, 128);
-        ctx.fillStyle = '#111'; ctx.fillRect(18, 40, 36, 18); ctx.fillRect(74, 40, 36, 18); // Kacamata taktis
-        ctx.fillStyle = '#00d4ff'; ctx.fillRect(22, 44, 28, 10); ctx.fillRect(78, 44, 28, 10);
-      } else if (jenis === 'bajuPlayer') {
-        ctx.fillStyle = '#1c2833'; ctx.fillRect(0, 0, 128, 128);
-        ctx.fillStyle = '#2e86c1'; ctx.fillRect(20, 15, 88, 70); // Rompi anti peluru
-        ctx.fillStyle = '#566573'; ctx.fillRect(35, 30, 22, 25); ctx.fillRect(71, 30, 22, 25); // Kantong rompi
-      } else if (jenis === 'tembokBenteng') {
-        ctx.fillStyle = '#7f6a4d'; ctx.fillRect(0, 0, 128, 128);
-        ctx.strokeStyle = '#3e3222'; ctx.lineWidth = 4;
-        for (let y = 0; y < 128; y += 32) {
-          ctx.strokeRect(0, y, 64, 32); ctx.strokeRect(64, y, 64, 32); // Karung pasir / batu bata
-        }
-      } else if (jenis === 'lantai') {
-        ctx.fillStyle = '#1e2229'; ctx.fillRect(0, 0, 128, 128);
-        ctx.fillStyle = '#282d36';
-        for (let i = 0; i < 60; i++) ctx.fillRect(Math.random()*128, Math.random()*128, 4, 4);
-        ctx.strokeStyle = '#2f3540'; ctx.strokeRect(0, 0, 128, 128);
+      ctx.fillStyle = '#252f42'; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 2;
+      for (let i = 0; i <= 256; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
       }
       const tex = new THREE.CanvasTexture(c);
-      if (jenis === 'lantai') { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(16, 16); }
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(16, 16);
+      tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
-    let audioCtx = null;
-    function playSound(type) {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      const now = audioCtx.currentTime;
-      if (type === 'shoot') {
-        osc.type = 'square'; osc.frequency.setValueAtTime(550, now); osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
-        gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.start(now); osc.stop(now + 0.08);
-      } else if (type === 'boom') {
-        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(130, now); osc.frequency.exponentialRampToValueAtTime(28, now + 0.25);
-        gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.start(now); osc.stop(now + 0.25);
-      } else if (type === 'wave') {
-        osc.type = 'triangle'; osc.frequency.setValueAtTime(330, now); osc.frequency.setValueAtTime(520, now + 0.15);
-        gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-        osc.start(now); osc.stop(now + 0.4);
-      }
+
+    function makeWoodTexture() {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#9c7344'; ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = '#75532d';
+      for (let y = 0; y < 128; y += 24) ctx.fillRect(0, y, 128, 3);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
     }
 
-    let baseHp = 100, skor = 0;
-    function perbaikiBenteng() {
-      if (skor >= 50 && baseHp < 100 && baseHp > 0) {
-        skor -= 50;
-        baseHp = Math.min(100, baseHp + 35);
-        document.getElementById('skor').innerText = skor;
-        document.getElementById('base-fill').style.width = baseHp + '%';
-        playSound('wave');
-      }
+    function makeFaceTexture(isZombie) {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = isZombie ? '#639b5d' : '#f2c69b'; ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = isZombie ? '#fee2e2' : '#111827';
+      ctx.fillRect(22, 42, 26, 22); ctx.fillRect(80, 42, 26, 22);
+      ctx.fillStyle = isZombie ? '#dc2626' : '#ffffff';
+      ctx.fillRect(30, 48, 10, 10); ctx.fillRect(88, 48, 10, 10);
+      ctx.fillStyle = isZombie ? '#450a0a' : '#7c2d12'; ctx.fillRect(38, 86, 52, 16);
+      if (isZombie) { ctx.fillStyle = '#e5e7eb'; ctx.fillRect(46, 86, 10, 8); ctx.fillRect(70, 86, 10, 8); }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
     }
 
-    function initGame() {
-      const scene = new THREE.Scene();
-      scene.fog = new THREE.Fog(0x090b10, 18, 52);
-      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-      const renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      document.body.appendChild(renderer.domElement);
+    function makeShirtTexture(isZombie) {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = isZombie ? '#2b5b5c' : '#2563eb'; ctx.fillRect(0, 0, 128, 128);
+      if (!isZombie) {
+        ctx.fillStyle = '#334155'; ctx.fillRect(24, 10, 80, 108);
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(24, 52, 80, 12);
+      } else {
+        ctx.fillStyle = '#991b1b'; ctx.fillRect(36, 56, 24, 18); ctx.fillRect(74, 76, 18, 14);
+      }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+    }
 
-      scene.add(new THREE.AmbientLight(0x777788));
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
-      dirLight.position.set(12, 24, 12);
-      scene.add(dirLight);
+    function createBoxMaterials(frontTex, sideColor, topColor = sideColor) {
+      const sideMat = new THREE.MeshStandardMaterial({ color: sideColor, roughness: 0.8 });
+      const topMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.8 });
+      const frontMat = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.7 });
+      return [sideMat, sideMat, topMat, sideMat, frontMat, sideMat];
+    }
 
-      const texLantai = buatTekstur('lantai');
-      const texTembok = buatTekstur('tembokBenteng');
-      const texMukaZ = buatTekstur('mukaZombie');
-      const texBajuZ = buatTekstur('bajuZombie');
-      const texMukaP = buatTekstur('mukaPlayer');
-      const texBajuP = buatTekstur('bajuPlayer');
+    const canvas = document.getElementById('gameCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
 
-      const arena = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ map: texLantai }));
-      arena.rotation.x = -Math.PI / 2;
-      scene.add(arena);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x161d29);
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 140);
+    const camPos = new THREE.Vector3(0, 20, 18);
+    const camLook = new THREE.Vector3(0, 0, 0);
 
-      // Membangun Benteng Pertahanan di Tengah Arena
-      const bentengGroup = new THREE.Group();
-      const matTembok = new THREE.MeshStandardMaterial({ map: texTembok });
-      const posisiTembok = [
-        [0, 0.7, -4.2, 8.8, 1.4, 0.7], [0, 0.7, 4.2, 8.8, 1.4, 0.7],
-        [-4.2, 0.7, 0, 0.7, 1.4, 8.0], [4.2, 0.7, 0, 0.7, 1.4, 8.0]
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dirLight = new THREE.DirectionalLight(0xfff4d6, 1.15);
+    dirLight.position.set(14, 24, 12); scene.add(dirLight);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(BASE_CFG.arenaLimit * 2.4, BASE_CFG.arenaLimit * 2.4),
+      new THREE.MeshStandardMaterial({ map: makeFloorTexture(), roughness: 0.9 })
+    );
+    floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+    const baseGroup = new THREE.Group(); scene.add(baseGroup);
+    const woodTex = makeWoodTexture();
+    const wallMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.85 });
+
+    function buildBase() {
+      while (baseGroup.children.length) baseGroup.remove(baseGroup.children[0]);
+      const h = BASE_CFG.halfSize, t = BASE_CFG.wallThickness, yH = BASE_CFG.wallHeight, span = h * 2 + t;
+      const walls = [
+        [span, yH, t, 0, yH / 2, -h], [span, yH, t, 0, yH / 2, h],
+        [t, yH, span, -h, yH / 2, 0], [t, yH, span, h, yH / 2, 0]
       ];
-      posisiTembok.forEach(p => {
-        const w = new THREE.Mesh(new THREE.BoxGeometry(p[3], p[4], p[5]), matTembok);
-        w.position.set(p[0], p[1], p[2]);
-        bentengGroup.add(w);
-      });
-      // Menara Inti & Lampu Suar di Dalam Benteng
-      const menara = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.4, 2.6, 8), matTembok);
-      menara.position.y = 1.3;
-      const suar = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffaa00 }));
-      suar.position.y = 2.9;
-      bentengGroup.add(menara, suar);
-      scene.add(bentengGroup);
-
-      // Karakter Pemain 3D Lengkap (Kepala, Badan Bertekstur Rompi, Kaki, Senjata)
-      const playerGroup = new THREE.Group();
-      const pBadan = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.85, 0.45), new THREE.MeshStandardMaterial({ map: texBajuP }));
-      pBadan.position.y = 0.95;
-      const pKepala = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), new THREE.MeshStandardMaterial({ map: texMukaP }));
-      pKepala.position.y = 1.68;
-      const pKaki1 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.55, 0.28), new THREE.MeshStandardMaterial({ color: 0x1a252f }));
-      pKaki1.position.set(-0.18, 0.28, 0);
-      const pKaki2 = pKaki1.clone(); pKaki2.position.x = 0.18;
-      const gun = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.85), new THREE.MeshStandardMaterial({ color: 0x222222 }));
-      gun.position.set(0.42, 1.0, 0.42);
-      playerGroup.add(pBadan, pKepala, pKaki1, pKaki2, gun);
-      playerGroup.position.set(0, 0, 6.2);
-      scene.add(playerGroup);
-      let hp = 100, wave = 1, gameOver = false, shake = 0;
-      let zombies = [], peluru = [], partikel = [];
-      let moveX = 0, moveZ = 0, touchStartX = 0, touchStartY = 0;
-
-      window.addEventListener('touchstart', e => {
-        playSound('wave');
-        touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY;
-      }, { once: true });
-      window.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; });
-      window.addEventListener('touchmove', e => {
-        const dx = e.touches[0].clientX - touchStartX, dy = e.touches[0].clientY - touchStartY;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 5) { moveX = dx / dist; moveZ = dy / dist; }
-      });
-      window.addEventListener('touchend', () => { moveX = 0; moveZ = 0; });
-
-      const keys = {};
-      window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
-      window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-
-      function buatLedakan(pos, warna) {
-        for (let i = 0; i < 8; i++) {
-          const p = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), new THREE.MeshBasicMaterial({ color: warna }));
-          p.position.copy(pos); p.position.y += 0.8;
-          p.userData = { vel: new THREE.Vector3((Math.random() - 0.5) * 0.32, Math.random() * 0.25 + 0.1, (Math.random() - 0.5) * 0.32), life: 24 };
-          scene.add(p); partikel.push(p);
-        }
+      for (const [w, hh, d, x, y, z] of walls) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), wallMat);
+        m.position.set(x, y, z); baseGroup.add(m);
       }
+      const core = new THREE.Mesh(
+        new THREE.CylinderGeometry(BASE_CFG.coreRadius * 0.88, BASE_CFG.coreRadius, 2.3, 12),
+        new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.75 })
+      );
+      core.position.y = 1.15; baseGroup.add(core);
+      const beacon = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.65, 0.65, 0.35, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, roughness: 0.4 })
+      );
+      beacon.position.y = 2.42; baseGroup.add(beacon);
+    }
+    buildBase();
 
-      // Pembuat Model Zombie 3D Utuh (Kepala Bermuka + Badan Berbaju + 2 Tangan Terulur + 2 Kaki)
-      function buatModelZombie(isTank) {
-        const zGroup = new THREE.Group();
-        const skala = isTank ? 1.35 : 1.0;
-        const matBadan = new THREE.MeshStandardMaterial({ map: texBajuZ, color: isTank ? 0xd291ff : 0xffffff });
-        const matKulit = new THREE.MeshStandardMaterial({ color: isTank ? 0x7d3c98 : 0x4e8c45 });
-        const matMuka = new THREE.MeshStandardMaterial({ map: texMukaZ });
-
-        const badan = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.88, 0.44), matBadan);
-        badan.position.y = 0.96;
-
-        // Muka zombie dipasang di sisi depan kepala (index 4 di BoxGeometry)
-        const kepala = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 0.58), [matKulit, matKulit, matKulit, matKulit, matMuka, matKulit]);
-        kepala.position.y = 1.72;
-
-        const tanganKiri = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.72), matKulit);
-        tanganKiri.position.set(-0.48, 1.18, 0.35);
-        const tanganKanan = tanganKiri.clone(); tanganKanan.position.x = 0.48;
-
-        const kakiKiri = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.55, 0.28), new THREE.MeshStandardMaterial({ color: 0x222222 }));
-        kakiKiri.position.set(-0.18, 0.28, 0);
-        const kakiKanan = kakiKiri.clone(); kakiKanan.position.x = 0.18;
-
-        zGroup.add(badan, kepala, tanganKiri, tanganKanan, kakiKiri, kakiKanan);
-        zGroup.scale.set(skala, skala, skala);
-        zGroup.userData.meshList = [badan, kepala, tanganKiri, tanganKanan];
-        return zGroup;
+    function createHumanoid(isZombie) {
+      const root = new THREE.Group();
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.72), createBoxMaterials(makeFaceTexture(isZombie), isZombie ? 0x5c8f5c : 0xe5b88b));
+      head.position.y = 1.62; root.add(head);
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.92, 0.48), createBoxMaterials(makeShirtTexture(isZombie), isZombie ? 0x2b5b5c : 0x2563eb));
+      torso.position.y = 0.82; root.add(torso);
+      const armGeo = new THREE.BoxGeometry(0.24, 0.76, 0.24);
+      const armMat = new THREE.MeshStandardMaterial({ color: isZombie ? 0x5c8f5c : 0x334155 });
+      const leftArm = new THREE.Mesh(armGeo, armMat); leftArm.position.set(-0.56, 0.88, isZombie ? 0.24 : 0);
+      const rightArm = new THREE.Mesh(armGeo, armMat); rightArm.position.set(0.56, 0.88, isZombie ? 0.24 : 0);
+      if (isZombie) { leftArm.rotation.x = rightArm.rotation.x = -Math.PI * 0.45; }
+      root.add(leftArm, rightArm);
+      if (!isZombie) {
+        const gun = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.95), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+        gun.position.set(0.45, 0.95, 0.58); root.add(gun);
       }
+      const legGeo = new THREE.BoxGeometry(0.3, 0.56, 0.3);
+      const legMat = new THREE.MeshStandardMaterial({ color: isZombie ? 0x1e293b : 0x0f172a });
+      const leftLeg = new THREE.Mesh(legGeo, legMat); leftLeg.position.set(-0.22, 0.28, 0);
+      const rightLeg = new THREE.Mesh(legGeo, legMat); rightLeg.position.set(0.22, 0.28, 0);
+      root.add(leftLeg, rightLeg);
+      return { root, leftLeg, rightLeg };
+    }
 
-      function spawnWave(jumlah) {
-        for (let i = 0; i < jumlah; i++) {
-          const isTank = wave >= 2 && i % 4 === 0;
-          const z = buatModelZombie(isTank);
-          const angle = Math.random() * Math.PI * 2, radius = 19 + Math.random() * 4;
-          z.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-          z.userData.hp = isTank ? 5 + wave : 2 + Math.floor(wave / 2);
-          z.userData.speed = isTank ? 0.028 + wave * 0.002 : 0.038 + wave * 0.004;
-          z.userData.warna = isTank ? 0xaa00ff : 0x55aa44;
-          z.userData.offset = Math.random() * 10;
-          z.userData.targetBenteng = i % 2 === 0; // Separuh zombie fokus menyerang benteng, separuh mengejar pemain
-          scene.add(z); zombies.push(z);
-        }
+    const playerRig = createHumanoid(false);
+    scene.add(playerRig.root);
+        let mode = 'menu'; // 'menu' | 'playing' | 'gameover'
+    let state = {};
+    const bullets = [], zombies = [], particles = [];
+
+    const menuScreen = document.getElementById('menuScreen');
+    const overlay = document.getElementById('overlay');
+    const hud = document.getElementById('hud');
+    const hint = document.getElementById('hint');
+    const repairBtn = document.getElementById('repairBtn');
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      menuScreen.style.display = mode === 'menu' ? 'flex' : 'none';
+      overlay.style.display = mode === 'gameover' ? 'flex' : 'none';
+      hud.style.display = mode === 'playing' ? 'flex' : 'none';
+      hint.style.display = mode === 'playing' ? 'block' : 'none';
+    }
+
+    function clearList(arr) {
+      while (arr.length) {
+        const item = arr.pop();
+        scene.remove(item.mesh || item.rig.root);
       }
-      spawnWave(5);
-      function tembakOtomatis() {
-        if (zombies.length === 0) return;
-        let terdekat = null, minJarak = 19;
-        for (let z of zombies) {
-          const d = playerGroup.position.distanceTo(z.position);
-          if (d < minJarak) { minJarak = d; terdekat = z; }
-        }
-        if (!terdekat) return;
-        playerGroup.lookAt(terdekat.position.x, 0, terdekat.position.z);
-        playSound('shoot'); shake = 0.12;
-        const b = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffee00 }));
-        b.position.set(playerGroup.position.x, 1.0, playerGroup.position.z);
-        const dir = new THREE.Vector3().subVectors(terdekat.position, playerGroup.position).setY(0).normalize();
-        b.userData = { vel: dir.multiplyScalar(0.65) };
-        scene.add(b); peluru.push(b);
+    }
+
+    function resetGame() {
+      clearList(bullets); clearList(zombies); clearList(particles);
+      state = {
+        score: 0, wave: 1, waveKills: 0, hpPlayer: 100, maxHpPlayer: 100,
+        hpBase: 100, maxHpBase: 100, shootCooldown: 0, spawnTimer: 0.6, animTime: 0,
+        playerPos: new THREE.Vector3(0, 0, 4.2), playerYaw: 0
+      };
+      playerRig.root.position.copy(state.playerPos);
+      updateHUD();
+    }
+
+    let dragActive = false, dragStart = { x: 0, y: 0 }, moveVec = { x: 0, z: 0 };
+    canvas.addEventListener('pointerdown', (e) => {
+      if (mode !== 'playing') return;
+      ensureAudio(); dragActive = true; dragStart = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragActive) return;
+      const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y, maxR = 65;
+      const len = Math.hypot(dx, dy) || 1, clamped = Math.min(len, maxR);
+      moveVec.x = (dx / len) * (clamped / maxR); moveVec.z = (dy / len) * (clamped / maxR);
+    });
+    window.addEventListener('pointerup', () => { dragActive = false; moveVec.x = 0; moveVec.z = 0; });
+
+    repairBtn.addEventListener('click', () => {
+      if (mode !== 'playing') return;
+      ensureAudio();
+      if (state.score >= BASE_CFG.repairCost && state.hpBase < state.maxHpBase) {
+        state.score -= BASE_CFG.repairCost;
+        state.hpBase = Math.min(state.maxHpBase, state.hpBase + BASE_CFG.repairAmount);
+        playRepair(); updateHUD();
       }
+    });
 
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
-      });
+    document.getElementById('startBtn').addEventListener('click', () => { ensureAudio(); resetGame(); setMode('playing'); });
+    document.getElementById('restartBtn').addEventListener('click', () => { ensureAudio(); resetGame(); setMode('playing'); });
+    document.getElementById('backMenuBtn').addEventListener('click', () => { resetGame(); setMode('menu'); });
 
-      let frame = 0;
-      const hurtEl = document.getElementById('hurt');
-      function animate() {
-        if (gameOver) return;
-        requestAnimationFrame(animate); frame++;
-        suar.rotation.y += 0.05;
+    function spawnZombie() {
+      const rig = createHumanoid(true);
+      const angle = Math.random() * Math.PI * 2;
+      const dist = BASE_CFG.halfSize + 10 + Math.random() * 8;
+      rig.root.position.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
+      scene.add(rig.root);
+      zombies.push({ rig, hp: 30 + (state.wave - 1) * 10, speed: 2.1 + Math.min(2.2, state.wave * 0.16), attackTimer: 0, walkPhase: Math.random() * Math.PI * 2 });
+    }
 
-        let kx = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);
-        let kz = (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0);
-        if (kx !== 0 || kz !== 0) { const len = Math.hypot(kx, kz); moveX = kx / len; moveZ = kz / len; }
-        else if (!('ontouchstart' in window)) { moveX = 0; moveZ = 0; }
+    function spawnExplosion(pos, color = 0x4ade80, count = 10) {
+      playExplosion();
+      for (let i = 0; i < count; i++) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), new THREE.MeshBasicMaterial({ color }));
+        mesh.position.set(pos.x, 0.9, pos.z); scene.add(mesh);
+        const ang = Math.random() * Math.PI * 2, spd = 2 + Math.random() * 5;
+        particles.push({ mesh, vel: new THREE.Vector3(Math.cos(ang) * spd, 2 + Math.random() * 4, Math.sin(ang) * spd), life: 0.45 + Math.random() * 0.25 });
+      }
+    }
 
-        playerGroup.position.x = Math.max(-21, Math.min(21, playerGroup.position.x + moveX * 0.16));
-        playerGroup.position.z = Math.max(-21, Math.min(21, playerGroup.position.z + moveZ * 0.16));
+    function resolvePlayerCollisions(pos) {
+      const inner = BASE_CFG.halfSize - BASE_CFG.wallThickness * 0.5 - BASE_CFG.playerRadius;
+      pos.x = THREE.MathUtils.clamp(pos.x, -inner, inner);
+      pos.z = THREE.MathUtils.clamp(pos.z, -inner, inner);
+      const minCore = BASE_CFG.coreRadius + BASE_CFG.playerRadius;
+      const dSq = pos.x * pos.x + pos.z * pos.z;
+      if (dSq < minCore * minCore) {
+        const d = Math.sqrt(dSq) || 0.0001;
+        pos.x = (pos.x / d) * minCore; pos.z = (pos.z / d) * minCore;
+      }
+    }
 
-        // Animasi langkah kaki pemain
-        if (Math.hypot(moveX, moveZ) > 0.1) {
-          pKaki1.rotation.x = Math.sin(frame * 0.3) * 0.5;
-          pKaki2.rotation.x = -Math.sin(frame * 0.3) * 0.5;
-        } else {
-          pKaki1.rotation.x = 0; pKaki2.rotation.x = 0;
+    function resolveZombieWallAndCore(z, dt) {
+      const pos = z.rig.root.position, h = BASE_CFG.halfSize, r = BASE_CFG.zombieRadius;
+      if (Math.abs(pos.x) < h + r && Math.abs(pos.z) < h + r) {
+        const penX = (h + r) - Math.abs(pos.x), penZ = (h + r) - Math.abs(pos.z);
+        if (penX < penZ) pos.x = (pos.x >= 0 ? 1 : -1) * (h + r);
+        else pos.z = (pos.z >= 0 ? 1 : -1) * (h + r);
+        z.attackTimer -= dt;
+        if (z.attackTimer <= 0) {
+          state.hpBase = Math.max(0, state.hpBase - (3.5 + state.wave * 0.6));
+          z.attackTimer = 0.85; spawnExplosion(pos, 0xf59e0b, 4);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function updateHUD() {
+      document.getElementById('hudTop').textContent = `WAVE: ${state.wave} | SKOR: ${state.score}`;
+      document.getElementById('hpPlayerBar').style.width = `${(state.hpPlayer / state.maxHpPlayer) * 100}%`;
+      document.getElementById('hpBaseBar').style.width = `${(state.hpBase / state.maxHpBase) * 100}%`;
+      repairBtn.disabled = state.score < BASE_CFG.repairCost || state.hpBase >= state.maxHpBase;
+    }
+
+    function gameOver(reason) {
+      document.getElementById('overlayTitle').textContent = 'GAME OVER';
+      document.getElementById('overlayStats').textContent = `${reason} • Wave ${state.wave} • Skor ${state.score}`;
+      setMode('gameover');
+    }
+
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (mode === 'menu') {
+        const t = now * 0.00035;
+        camPos.set(Math.cos(t) * 19, 17, Math.sin(t) * 19);
+        camera.position.copy(camPos);
+        camera.lookAt(0, 1, 0);
+        playerRig.root.rotation.y = Math.sin(now * 0.002) * 0.4;
+      } else if (mode === 'playing') {
+        state.animTime += dt;
+        state.playerPos.x += moveVec.x * 5.6 * dt;
+        state.playerPos.z += moveVec.z * 5.6 * dt;
+        resolvePlayerCollisions(state.playerPos);
+        playerRig.root.position.copy(state.playerPos);
+
+        const moving = Math.hypot(moveVec.x, moveVec.z) > 0.05;
+        const legSwing = moving ? Math.sin(state.animTime * 12) * 0.55 : 0;
+        playerRig.leftLeg.rotation.x = legSwing; playerRig.rightLeg.rotation.x = -legSwing;
+
+        state.spawnTimer -= dt;
+        if (state.spawnTimer <= 0 && zombies.length < 18 + state.wave * 3) {
+          spawnZombie(); state.spawnTimer = Math.max(0.55, 1.85 - state.wave * 0.14);
         }
 
-        shake *= 0.85;
-        camera.position.set(playerGroup.position.x + (Math.random() - 0.5) * shake, 14, playerGroup.position.z + 13 + (Math.random() - 0.5) * shake);
-        camera.lookAt(playerGroup.position);
+        state.shootCooldown -= dt;
+        let nearest = null, bestDist = 24;
+        for (const z of zombies) {
+          const d = z.rig.root.position.distanceTo(state.playerPos);
+          if (d < bestDist) { bestDist = d; nearest = z; }
+        }
+        if (nearest) {
+          const dx = nearest.rig.root.position.x - state.playerPos.x, dz = nearest.rig.root.position.z - state.playerPos.z;
+          state.playerYaw = Math.atan2(dx, dz);
+          if (state.shootCooldown <= 0) {
+            const bMesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+            bMesh.position.set(state.playerPos.x, 1.0, state.playerPos.z); scene.add(bMesh);
+            bullets.push({ mesh: bMesh, vel: new THREE.Vector3(dx, 0, dz).normalize().multiplyScalar(22), life: 1.3 });
+            state.shootCooldown = 0.24; playShoot();
+          }
+        } else if (moving) state.playerYaw = Math.atan2(moveVec.x, moveVec.z);
+        playerRig.root.rotation.y = state.playerYaw;
 
-        if (frame % 18 === 0) tembakOtomatis();
-
-        for (let i = peluru.length - 1; i >= 0; i--) {
-          let b = peluru[i]; b.position.add(b.userData.vel);
-          if (b.position.length() > 40) { scene.remove(b); peluru.splice(i, 1); continue; }
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const b = bullets[i];
+          b.mesh.position.addScaledVector(b.vel, dt); b.life -= dt;
+          let hit = false;
           for (let j = zombies.length - 1; j >= 0; j--) {
-            let z = zombies[j];
-            if (b.position.distanceTo(new THREE.Vector3(z.position.x, 1.0, z.position.z)) < 0.95) {
-              z.userData.hp--;
-              z.userData.meshList.forEach(m => m.material.emissive && m.material.emissive.setHex(0xffffff));
-              setTimeout(() => z.userData.meshList.forEach(m => m.material.emissive && m.material.emissive.setHex(0x000000)), 70);
-              scene.remove(b); peluru.splice(i, 1);
-              if (z.userData.hp <= 0) {
-                playSound('boom'); buatLedakan(z.position, z.userData.warna);
-                scene.remove(z); zombies.splice(j, 1);
-                skor += 15; document.getElementById('skor').innerText = skor;
+            const z = zombies[j];
+            if (b.mesh.position.distanceTo(z.rig.root.position.clone().setY(1.0)) < 0.85) {
+              z.hp -= 16; hit = true;
+              if (z.hp <= 0) {
+                spawnExplosion(z.rig.root.position, 0x4ade80, 12);
+                scene.remove(z.rig.root); zombies.splice(j, 1);
+                state.score += 15; state.waveKills += 1;
+                if (state.waveKills >= 8 + state.wave * 3) { state.wave += 1; state.waveKills = 0; }
               }
               break;
             }
           }
+          if (hit || b.life <= 0) { scene.remove(b.mesh); bullets.splice(i, 1); }
         }
 
-        for (let i = partikel.length - 1; i >= 0; i--) {
-          let p = partikel[i]; p.position.add(p.userData.vel); p.userData.vel.y -= 0.015; p.scale.multiplyScalar(0.93);
-          if (--p.userData.life <= 0) { scene.remove(p); partikel.splice(i, 1); }
+        for (const z of zombies) {
+          const pos = z.rig.root.position, blocked = resolveZombieWallAndCore(z, dt);
+          const dir = new THREE.Vector3(-pos.x, 0, -pos.z).normalize();
+          if (!blocked) pos.addScaledVector(dir, z.speed * dt);
+          z.rig.root.rotation.y = Math.atan2(dir.x, dir.z);
+          z.walkPhase += dt * (blocked ? 5 : 9);
+          const sw = Math.sin(z.walkPhase) * 0.5;
+          z.rig.leftLeg.rotation.x = sw; z.rig.rightLeg.rotation.x = -sw;
+          if (pos.distanceTo(state.playerPos) < 1.05) state.hpPlayer = Math.max(0, state.hpPlayer - 14 * dt);
         }
 
-        let kenaSerang = false;
-        const pusatBenteng = new THREE.Vector3(0, 0, 0);
-        for (let z of zombies) {
-          const target = z.userData.targetBenteng ? pusatBenteng : playerGroup.position;
-          const jarakTarget = z.position.distanceTo(target);
-          const batasBerhenti = z.userData.targetBenteng ? 4.8 : 1.1;
-
-          if (jarakTarget > batasBerhenti) {
-            const dir = new THREE.Vector3().subVectors(target, z.position).setY(0).normalize();
-            z.position.add(dir.multiplyScalar(z.userData.speed));
-          } else {
-            // Menyerang Benteng atau Pemain
-            if (z.userData.targetBenteng) {
-              baseHp -= 0.12;
-              document.getElementById('base-fill').style.width = Math.max(0, baseHp) + '%';
-              if (baseHp <= 0) {
-                gameOver = true;
-                document.getElementById('go-title').innerText = "BENTENG HANCUR!";
-                document.getElementById('final-skor').innerText = "Wave " + wave + " | Skor Akhir: " + skor;
-                document.getElementById('gameover').style.display = 'flex';
-              }
-            } else {
-              kenaSerang = true; hp -= 0.4;
-              document.getElementById('hp-fill').style.width = Math.max(0, hp) + '%';
-              if (hp <= 0) {
-                gameOver = true;
-                document.getElementById('go-title').innerText = "KAMU TEWAS!";
-                document.getElementById('final-skor').innerText = "Wave " + wave + " | Skor Akhir: " + skor;
-                document.getElementById('gameover').style.display = 'flex';
-              }
-            }
-          }
-
-          // Animasi jalan zombie terpincang-pincang
-          z.position.y = Math.abs(Math.sin(frame * 0.2 + z.userData.offset)) * 0.12;
-          z.rotation.z = Math.sin(frame * 0.2 + z.userData.offset) * 0.08;
-          z.lookAt(target.x, z.position.y, target.z);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vel.y -= 12 * dt; p.mesh.position.addScaledVector(p.vel, dt); p.life -= dt;
+          if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); }
         }
-        hurtEl.style.opacity = kenaSerang ? '1' : '0';
 
-        if (zombies.length === 0) {
-          wave++; playSound('wave'); document.getElementById('wave').innerText = wave;
-          hp = Math.min(100, hp + 20); document.getElementById('hp-fill').style.width = hp + '%';
-          spawnWave(4 + wave * 2);
-        }
-        renderer.render(scene, camera);
+        const isPortrait = window.innerHeight > window.innerWidth;
+        const targetCam = new THREE.Vector3(state.playerPos.x * 0.55, isPortrait ? 23 : 16, state.playerPos.z * 0.55 + (isPortrait ? 19 : 14));
+        camPos.lerp(targetCam, 1 - Math.exp(-6 * dt)); camera.position.copy(camPos);
+        camLook.lerp(new THREE.Vector3(state.playerPos.x * 0.35, 0.5, state.playerPos.z * 0.35), 1 - Math.exp(-8 * dt));
+        camera.lookAt(camLook);
+
+        if (state.hpBase <= 0) gameOver('Benteng hancur!');
+        else if (state.hpPlayer <= 0) gameOver('Pemain tumbang!');
+        updateHUD();
       }
-      animate();
+      renderer.render(scene, camera);
     }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    resetGame(); setMode('menu'); requestAnimationFrame(animate);
   </script>
 </body>
 </html>
